@@ -21,7 +21,8 @@ export default function Home() {
             <h1 className="max-w-3xl text-5xl font-black leading-tight sm:text-6xl">Your trusted partner for <span className="gold">documents</span> & digital services.</h1>
             <p className="mt-6 max-w-xl leading-7 text-zinc-400">Assignments, presentations, CVs, applications, printing and photocopy — reliable document services in one place.</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link className="btn" href="/pricing">Explore Price List</Link>
+              <Link className="btn" href="/order">Place an Order</Link>
+              <Link className="btn-outline" href="/pricing">Explore Price List</Link>
               <Link className="btn-outline" href="/customer">Open Customer Portal</Link>
             </div>
           </div>
