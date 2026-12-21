@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { createBrowserClient } from "@supabase/ssr";
-import { LogOut, Plus, Upload, Trash2, RefreshCw, ClipboardList, HardDrive } from "lucide-react";
+import { LogOut, Plus, Upload, Trash2, RefreshCw, ClipboardList } from "lucide-react";
 import Link from "next/link";
 
 const supabase = createBrowserClient(
@@ -82,16 +82,7 @@ export default function Admin() {
     return d;
   }
 
-  async function connectGoogleDrive() {
-    try {
-      const { data } = await supabase.auth.getSession();
-      if (!data.session?.access_token) throw new Error("Please sign in again.");
-      const response = await fetch("/api/admin/google-drive/connect", { headers: { Authorization: `Bearer ${data.session.access_token}` } });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Could not start Google Drive connection.");
-      window.location.href = result.url;
-    } catch (e: any) { setError(e.message || "Google Drive connection failed."); }
-  }
+
 
   async function refreshStorage() {
     setStorageLoading(true);
@@ -365,12 +356,6 @@ export default function Admin() {
           {notice}
         </p>
       )}
-
-      <section className="panel mb-6 p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs tracking-[.25em] text-[#d4af37]">CLOUD BACKUP</p><h2 className="mt-2 text-xl font-bold">Google Drive</h2><p className="mt-1 text-xs text-zinc-500">Connect your personal Google Drive for new order attachments.</p></div><button onClick={connectGoogleDrive} className="btn-outline flex items-center gap-2"><HardDrive size={16}/> Connect Google Drive</button></div>
-        {typeof window !== "undefined" && new URLSearchParams(window.location.search).get("drive") === "connected" && <p className="mt-3 text-sm text-green-300">Google Drive connected successfully.</p>}
-        {typeof window !== "undefined" && new URLSearchParams(window.location.search).get("drive") === "error" && <p className="mt-3 text-sm text-red-300">Google Drive connection failed. Please check OAuth setup and try again.</p>}
-      </section>
 
       <section className="panel mb-6 p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
