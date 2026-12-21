@@ -7,7 +7,7 @@ import { RefreshCw, ArrowLeft, ExternalLink } from "lucide-react";
 
 const supabase = createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
 const statuses = ["New", "Pending", "Confirmed", "Working", "Ready", "Delivered", "Cancelled"];
-type Order = { id:string; order_code:string; customer_name:string; phone:string; service:string; details:string; file_url:string|null; quoted_price:number|null; status:string; created_at:string };
+type Order = { id:string; order_code:string; customer_name:string; phone:string; service:string; details:string; file_url:string|null; file_urls?:string[]; quoted_price:number|null; status:string; created_at:string };
 
 export default function AdminOrders() {
   const [orders,setOrders] = useState<Order[]>([]);
@@ -51,7 +51,7 @@ export default function AdminOrders() {
     <div className="mt-7 grid gap-4">{orders.map(order=><article key={order.id} className="panel p-5">
       <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs text-[#d4af37]">{order.order_code} • {new Date(order.created_at).toLocaleString()}</p><h2 className="mt-1 text-xl font-bold">{order.customer_name}</h2><a className="text-sm text-zinc-400 underline" href={`tel:${order.phone}`}>{order.phone}</a></div><span className="rounded-full border border-[#76622c] px-3 py-1 text-xs text-[#e7cb70]">{order.service}</span></div>
       <p className="mt-4 whitespace-pre-wrap text-sm leading-6 text-zinc-300">{order.details}</p>
-      {order.file_url && <a className="mt-3 inline-flex items-center gap-2 text-sm text-[#e7cb70] underline" href={order.file_url} target="_blank" rel="noreferrer">View attachment <ExternalLink size={14}/></a>}
+      {(order.file_urls?.length ? order.file_urls : order.file_url ? [order.file_url] : []).map((url,index)=><a key={url} className="mr-4 mt-3 inline-flex items-center gap-2 text-sm text-[#e7cb70] underline" href={url} target="_blank" rel="noreferrer">View attachment {index+1} <ExternalLink size={14}/></a>)}
       <div className="mt-5 grid gap-3 border-t border-white/10 pt-4 sm:grid-cols-[1fr_1fr_auto]">
         <label className="grid gap-1 text-xs text-zinc-400">Status<select className="field" id={`status-${order.id}`} defaultValue={order.status}>{statuses.map(s=><option key={s}>{s}</option>)}</select></label>
         <label className="grid gap-1 text-xs text-zinc-400">Quoted price (৳)<input className="field" id={`price-${order.id}`} type="number" min="0" step="0.01" defaultValue={order.quoted_price ?? ""} placeholder="Set after review"/></label>
