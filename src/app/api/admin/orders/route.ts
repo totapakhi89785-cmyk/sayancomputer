@@ -9,7 +9,11 @@ function getFilePaths(filePath: string | null): string[] {
   if (!filePath) return [];
   try {
     const parsed = JSON.parse(filePath);
-    if (Array.isArray(parsed)) return parsed.filter((item): item is string => typeof item === "string");
+    if (Array.isArray(parsed)) return parsed.flatMap((item): string[] => {
+      if (typeof item === "string") return [item];
+      if (item && item.provider === "supabase" && typeof item.path === "string") return [item.path];
+      return [];
+    });
     return typeof parsed === "string" ? [parsed] : [filePath];
   } catch {
     return [filePath];
