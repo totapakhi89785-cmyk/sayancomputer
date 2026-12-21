@@ -26,12 +26,17 @@ type Price = {
   unit: string;
 };
 
+type StorageUsage = { usedBytes: number; freeBytes: number; limitBytes: number; usedPercent: number; fileCount: number; partial?: boolean };
+
 export default function Admin() {
   const [user, setUser] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [holders, setHolders] = useState<Holder[]>([]);
   const [prices, setPrices] = useState<Price[]>([]);
+  const [storage, setStorage] = useState<StorageUsage | null>(null);
+  const [storageLoading, setStorageLoading] = useState(false);
+  const [storageError, setStorageError] = useState("");
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
   const [password, setPassword] = useState("");
@@ -77,12 +82,26 @@ export default function Admin() {
     return d;
   }
 
+  async function refreshStorage() {
+    setStorageLoading(true);
+    setStorageError("");
+    try {
+      const s = await api("/api/admin/storage");
+      setStorage(s);
+    } catch (e: any) {
+      setStorageError(e.message || "Could not load storage usage");
+    } finally {
+      setStorageLoading(false);
+    }
+  }
+
   async function refresh() {
     const d = await api("/api/admin/holders");
     setHolders(d.holders || []);
 
     const p = await api("/api/admin/prices");
     setPrices(p.prices || []);
+    await refreshStorage();
   }
 
   useEffect(() => {
@@ -245,6 +264,13 @@ export default function Admin() {
     await supabase.auth.signOut();
     setUser(null);
     setHolders([]);
+    setStorage(null);
+  }
+
+  function formatStorage(bytes: number) {
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
   }
 
   if (loading) {
@@ -328,6 +354,32 @@ export default function Admin() {
           {notice}
         </p>
       )}
+
+      <section className="panel mb-6 p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p className="text-xs tracking-[.25em] text-[#d4af37]">SUPABASE STORAGE</p>
+            <h2 className="mt-2 text-xl font-bold">Storage Usage</h2>
+            <p className="mt-1 text-xs text-zinc-500">Free plan allowance: 1 GB</p>
+          </div>
+          <button onClick={() => refreshStorage()} disabled={storageLoading} className="btn-outline flex items-center gap-2">
+            <RefreshCw size={15} className={storageLoading ? "animate-spin" : ""}/> Refresh Storage
+          </button>
+        </div>
+        {storageError && <p className="mt-4 text-sm text-red-400">{storageError}</p>}
+        {storageLoading && !storage && <p className="mt-4 text-sm text-zinc-400">Calculating storage usage...</p>}
+        {storage && <>
+          <div className="mt-6 grid gap-4 sm:grid-cols-3">
+            <div className="rounded-xl bg-black/30 p-4"><p className="text-xs text-zinc-400">Used</p><p className="mt-1 text-2xl font-bold text-[#e7cb70]">{formatStorage(storage.usedBytes)}</p></div>
+            <div className="rounded-xl bg-black/30 p-4"><p className="text-xs text-zinc-400">Free</p><p className="mt-1 text-2xl font-bold">{formatStorage(storage.freeBytes)}</p></div>
+            <div className="rounded-xl bg-black/30 p-4"><p className="text-xs text-zinc-400">Total Files</p><p className="mt-1 text-2xl font-bold">{storage.fileCount}</p></div>
+          </div>
+          <div className="mt-5 flex items-center justify-between text-sm"><span className="text-zinc-400">Storage used</span><b>{storage.usedPercent}% of 1 GB</b></div>
+          <div className="mt-2 h-3 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#d4af37] transition-all" style={{width:`${storage.usedPercent}%`}}/></div>
+          {storage.partial && <p className="mt-3 text-xs text-amber-300">Large bucket: usage scan reached its safety limit; displayed usage may be incomplete.</p>}
+          <p className="mt-3 text-xs text-zinc-500">This is a live estimate from files in the sayan-private bucket. Supabase billing may show slightly different usage.</p>
+        </>}
+      </section>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="panel p-6">
