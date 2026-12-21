@@ -9,7 +9,25 @@ const documentTypes = new Set([
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   "application/vnd.openxmlformats-officedocument.presentationml.presentation",
 ]);
-const imageTypes = new Set(["image/jpeg", "image/png"]);
+const imageTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/avif", "image/heic", "image/heif", "image/heic-sequence", "image/heif-sequence", "image/gif", "image/bmp", "image/tiff"]);
+const imageExtensions = new Set([".jpg", ".jpeg", ".png", ".webp", ".avif", ".heic", ".heif", ".gif", ".bmp", ".tif", ".tiff"]);
+function extensionOf(name: string) {
+  const parts = name.toLowerCase().split(".");
+  return parts.length > 1 ? "." + parts[parts.length - 1] : "";
+}
+function isSupportedImage(file: File) {
+  return imageTypes.has(file.type.toLowerCase()) || imageExtensions.has(extensionOf(file.name));
+}
+function uploadImageType(file: File) {
+  if (file.type && imageTypes.has(file.type.toLowerCase())) return file.type;
+  const types: Record<string, string> = {
+    ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
+    ".webp": "image/webp", ".avif": "image/avif", ".heic": "image/heic",
+    ".heif": "image/heif", ".gif": "image/gif", ".bmp": "image/bmp",
+    ".tif": "image/tiff", ".tiff": "image/tiff",
+  };
+  return types[extensionOf(file.name)] || "application/octet-stream";
+}
 const MAX_FILE_SIZE = 15 * 1024 * 1024;
 
 export async function POST(req: Request) {
@@ -35,8 +53,8 @@ export async function POST(req: Request) {
     if (images.length > 15) {
       return NextResponse.json({ error: "You can upload up to 15 photos." }, { status: 400 });
     }
-    if (images.some(file => file.size > MAX_FILE_SIZE || !imageTypes.has(file.type))) {
-      return NextResponse.json({ error: "Each photo must be JPG or PNG and under 15 MB." }, { status: 400 });
+    if (images.some(file => file.size > MAX_FILE_SIZE || !isSupportedImage(file))) {
+      return NextResponse.json({ error: "Each photo must be a supported phone image (HEIC, HEIF, JPG, PNG, WEBP, AVIF and more) under 15 MB." }, { status: 400 });
     }
     if (document instanceof File && document.size > 0 && (document.size > MAX_FILE_SIZE || !documentTypes.has(document.type))) {
       return NextResponse.json({ error: "Document must be PDF, DOCX or PPTX and under 15 MB." }, { status: 400 });
@@ -49,7 +67,7 @@ export async function POST(req: Request) {
       const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-100);
       const path = `orders/${orderCode}/${String(index + 1).padStart(2, "0")}-${safeName}`;
       const { error: uploadError } = await supabaseAdmin.storage.from("sayan-private")
-        .upload(path, file, { contentType: file.type, upsert: false });
+        .upload(path, file, { contentType: uploadImageType(file), upsert: false });
       if (uploadError) {
         await supabaseAdmin.storage.from("sayan-private").remove(uploadedPaths);
         return NextResponse.json({ error: uploadError.message }, { status: 500 });
