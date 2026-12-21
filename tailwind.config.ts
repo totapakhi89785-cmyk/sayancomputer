@@ -1,1 +1,0 @@
-import type { Config } from "tailwindcss"; const config: Config = { content: ["./src/**/*.{js,ts,jsx,tsx,mdx}"], theme: { extend: { colors: { gold: "#d4af37", ink: "#0b0b0d" } } }, plugins: [] }; export default config;
