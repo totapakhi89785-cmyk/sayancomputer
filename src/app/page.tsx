@@ -1,2 +1,57 @@
-import Header from "@/components/Header"; import Link from "next/link"; import { FileText, Presentation, FileType, ShieldCheck, CloudUpload, BadgeCheck } from "lucide-react";
-export default function Home(){return <><Header/><main><section className="container grid gap-12 py-20 md:grid-cols-[1.2fr_.8fr] md:items-center"><div><p className="mb-5 text-xs font-bold tracking-[.35em] text-[#d4af37]">WELCOME TO SAYAN COMPUTER</p><h1 className="max-w-3xl text-5xl font-black leading-tight sm:text-6xl">Your trusted partner for <span className="gold">documents</span> & digital services.</h1><p className="mt-6 max-w-xl leading-7 text-zinc-400">Professional document solutions, organized customer file access and transparent service pricing — all in one place.</p><div className="mt-8 flex flex-wrap gap-3"><Link className="btn" href="/pricing">Explore Price List</Link><Link className="btn-outline" href="/customer">Open Customer Portal</Link></div></div><div className="panel relative overflow-hidden p-8"><div className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#d4af37]/10 blur-xl"/><div className="relative"><div className="mb-7 flex items-center justify-between"><span className="text-xs tracking-[.25em] text-[#d4af37]">DOCUMENT CENTER</span><span className="rounded-full border border-[#76622c] px-3 py-1 text-xs text-[#e7cb70]">SECURE ACCESS</span></div><div className="grid grid-cols-3 gap-3">{[[FileText,"PDF"],[Presentation,"PPTX"],[FileType,"DOCX"]].map(([Icon,label]:any)=><div key={label} className="rounded-xl border border-white/10 bg-white/[.03] p-4 text-center"><Icon className="mx-auto mb-3 text-[#d4af37]"/><b className="text-sm">{label}</b></div>)}</div><div className="mt-7 rounded-xl border border-white/10 bg-black/30 p-5"><div className="flex items-center gap-3"><ShieldCheck className="text-[#d4af37]"/><b>Private Customer Holders</b></div><p className="mt-2 text-sm text-zinc-400">Every customer gets a separate password-protected space for their documents.</p></div></div></div></section><section id="services" className="border-y border-white/5 bg-white/[.02] py-16"><div className="container"><p className="text-xs tracking-[.3em] text-[#d4af37]">WHAT WE OFFER</p><h2 className="mt-3 text-3xl font-bold">Simple. Secure. Professional.</h2><div className="mt-9 grid gap-5 md:grid-cols-3">{[[CloudUpload,"Document Management","Upload and organize customer documents in one secure place."],[ShieldCheck,"Protected Access","Individual password-protected customer holders."],[BadgeCheck,"Clear Pricing","View the latest service prices published by our team."]].map(([Icon,title,desc]:any)=><article className="panel p-6" key={title}><Icon className="mb-5 text-[#d4af37]" size={28}/><h3 className="text-lg font-bold">{title}</h3><p className="mt-2 text-sm leading-6 text-zinc-400">{desc}</p></article>)}</div></div></section><section className="container py-16 text-center"><p className="text-xs tracking-[.3em] text-[#d4af37]">NEED YOUR FILES?</p><h2 className="mt-3 text-3xl font-bold">Your documents, just a password away.</h2><p className="mx-auto mt-3 max-w-xl text-zinc-400">Enter your personal holder code and password to preview or download your files.</p><Link href="/customer" className="btn mt-7">Access Customer Holder</Link></section></main><footer className="border-t border-white/10 py-7 text-center text-xs text-zinc-500">© {new Date().getFullYear()} Sayan Computer. All rights reserved.</footer></>}
+import Header from "@/components/Header";
+import Link from "next/link";
+import { ClipboardList, Presentation, FileUser, FileEdit, Printer } from "lucide-react";
+
+const services = [
+  { Icon: ClipboardList, title: "Assignment", desc: "Well-organized assignments with clean formatting and professional presentation." },
+  { Icon: Presentation, title: "Presentation", desc: "Attractive and professional PowerPoint slides for your topics and projects." },
+  { Icon: FileUser, title: "CV", desc: "Professional CV creation to help you present your skills and experience." },
+  { Icon: FileEdit, title: "Application", desc: "Neatly prepared applications and formal documents for your needs." },
+  { Icon: Printer, title: "Print & Photocopy", desc: "Convenient document printing and photocopy services." },
+];
+
+export default function Home() {
+  return (
+    <>
+      <Header />
+      <main>
+        <section className="container py-20 md:py-28">
+          <div className="max-w-3xl">
+            <p className="mb-5 text-xs font-bold tracking-[.35em] text-[#d4af37]">WELCOME TO SAYAN COMPUTER</p>
+            <h1 className="max-w-3xl text-5xl font-black leading-tight sm:text-6xl">Your trusted partner for <span className="gold">documents</span> & digital services.</h1>
+            <p className="mt-6 max-w-xl leading-7 text-zinc-400">Assignments, presentations, CVs, applications, printing and photocopy — reliable document services in one place.</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link className="btn" href="/pricing">Explore Price List</Link>
+              <Link className="btn-outline" href="/customer">Open Customer Portal</Link>
+            </div>
+          </div>
+        </section>
+
+        <section id="services" className="border-y border-white/5 bg-white/[.02] py-16">
+          <div className="container">
+            <p className="text-xs tracking-[.3em] text-[#d4af37]">WHAT WE OFFER</p>
+            <h2 className="mt-3 text-3xl font-bold">Our Services</h2>
+            <p className="mt-3 max-w-2xl text-zinc-400">From preparing documents to printing them, we are here to help.</p>
+            <div className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {services.map(({ Icon, title, desc }) => (
+                <article className="panel p-6 transition-transform duration-200 hover:-translate-y-1" key={title}>
+                  <Icon className="mb-5 text-[#d4af37]" size={28} />
+                  <h3 className="text-lg font-bold">{title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-zinc-400">{desc}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="container py-16 text-center">
+          <p className="text-xs tracking-[.3em] text-[#d4af37]">NEED YOUR FILES?</p>
+          <h2 className="mt-3 text-3xl font-bold">Your documents, just a password away.</h2>
+          <p className="mx-auto mt-3 max-w-xl text-zinc-400">Enter your personal holder code and password to preview or download your files.</p>
+          <Link href="/customer" className="btn mt-7">Access Customer Holder</Link>
+        </section>
+      </main>
+      <footer className="border-t border-white/10 py-7 text-center text-xs text-zinc-500">© {new Date().getFullYear()} Sayan Computer. All rights reserved.</footer>
+    </>
+  );
+}
