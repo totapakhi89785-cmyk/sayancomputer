@@ -355,7 +355,7 @@ export default function Admin() {
           <p className="mt-1 text-sm text-zinc-400">{user.email}</p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3"><Link href="/admin/orders" className="btn-outline flex items-center gap-2"><ClipboardList size={16}/> Manage Orders</Link><button
+        <div className="flex flex-wrap items-center gap-3"><Link href="/admin/orders" className="btn-outline flex items-center gap-2"><ClipboardList size={16}/> Manage Orders</Link><Link href="/admin/orders/history" className="btn-outline">Order History</Link><button
           onClick={logout}
           className="btn-outline flex items-center gap-2"
         >
