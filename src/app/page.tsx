@@ -20,11 +20,6 @@ export default function Home() {
             <p className="mb-5 text-xs font-bold tracking-[.35em] text-[#d4af37]">WELCOME TO SAYAN COMPUTER</p>
             <h1 className="max-w-3xl text-5xl font-black leading-tight sm:text-6xl">Your trusted partner for <span className="gold">documents</span> & digital services.</h1>
             <p className="mt-6 max-w-xl leading-7 text-zinc-400">Assignments, presentations, CVs, applications, printing and photocopy — reliable document services in one place.</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link className="btn" href="/order">Place an Order</Link>
-              <Link className="btn-outline" href="/pricing">Explore Price List</Link>
-              <Link className="btn-outline" href="/customer">Open Customer Portal</Link>
-            </div>
           </div>
         </section>
 
@@ -43,13 +38,6 @@ export default function Home() {
               ))}
             </div>
           </div>
-        </section>
-
-        <section className="container py-16 text-center">
-          <p className="text-xs tracking-[.3em] text-[#d4af37]">NEED YOUR FILES?</p>
-          <h2 className="mt-3 text-3xl font-bold">Your documents, just a password away.</h2>
-          <p className="mx-auto mt-3 max-w-xl text-zinc-400">Enter your personal holder code and password to preview or download your files.</p>
-          <Link href="/customer" className="btn mt-7">Access Customer Holder</Link>
         </section>
       </main>
       <footer className="border-t border-white/10 py-7 text-center text-xs text-zinc-500">© {new Date().getFullYear()} Sayan Computer. All rights reserved.</footer>
