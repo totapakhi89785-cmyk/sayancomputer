@@ -2,22 +2,25 @@ import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
-const statuses = ["New", "Pending", "Confirmed", "Working", "Ready", "Delivered", "Cancelled"];
+const statuses = ["New", "Pending", "Confirmed", "Working", "Ready", "Completed", "Delivered", "Cancelled"];
+const terminalStatuses = ["Completed", "Delivered", "Cancelled"];
+
+function getFilePaths(filePath: string | null): string[] {
+  if (!filePath) return [];
+  try {
+    const parsed = JSON.parse(filePath);
+    return Array.isArray(parsed) ? parsed.filter((p): p is string => typeof p === "string" && p.length > 0) : [filePath];
+  } catch {
+    return [filePath];
+  }
+}
 
 export async function GET() {
   if (!await requireAdmin()) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const { data, error } = await supabaseAdmin.from("orders").select("*").order("created_at", { ascending: false }).limit(200);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   const orders = await Promise.all((data || []).map(async (order) => {
-    let paths: string[] = [];
-    if (order.file_path) {
-      try {
-        const parsed = JSON.parse(order.file_path);
-        paths = Array.isArray(parsed) ? parsed.filter((p): p is string => typeof p === "string") : [order.file_path];
-      } catch {
-        paths = [order.file_path];
-      }
-    }
+    const paths = getFilePaths(order.file_path);
     const file_urls = (await Promise.all(paths.map(async (path) => {
       const { data: signed } = await supabaseAdmin.storage.from("sayan-private").createSignedUrl(path, 300);
       return signed?.signedUrl || null;
@@ -33,13 +36,42 @@ export async function PATCH(req: Request) {
   if (!body.id || !statuses.includes(body.status)) {
     return NextResponse.json({ error: "Choose a valid order status." }, { status: 400 });
   }
+
+  const { data: existing, error: findError } = await supabaseAdmin
+    .from("orders").select("id,file_path").eq("id", body.id).maybeSingle();
+  if (findError) return NextResponse.json({ error: findError.message }, { status: 500 });
+  if (!existing) return NextResponse.json({ error: "Order not found." }, { status: 404 });
+
   const update: Record<string, unknown> = { status: body.status, updated_at: new Date().toISOString() };
   if (body.quoted_price !== undefined) {
     const price = Number(body.quoted_price);
     if (!Number.isFinite(price) || price < 0) return NextResponse.json({ error: "Enter a valid price." }, { status: 400 });
     update.quoted_price = price;
   }
-  const { error } = await supabaseAdmin.from("orders").update(update).eq("id", body.id);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  const { error: updateError } = await supabaseAdmin.from("orders").update(update).eq("id", body.id);
+  if (updateError) return NextResponse.json({ error: updateError.message }, { status: 500 });
+
+  // Keep order details, but remove every stored attachment for terminal statuses.
+  if (terminalStatuses.includes(body.status)) {
+    const paths = getFilePaths(existing.file_path);
+    if (paths.length) {
+      const { error: removeError } = await supabaseAdmin.storage.from("sayan-private").remove(paths);
+      if (removeError) {
+        return NextResponse.json({
+          ok: true,
+          warning: "Order status was saved, but some attachments could not be deleted. Save this status again to retry.",
+          cleanup_error: removeError.message,
+        });
+      }
+      const { error: clearError } = await supabaseAdmin.from("orders").update({ file_path: null }).eq("id", body.id);
+      if (clearError) {
+        return NextResponse.json({
+          ok: true,
+          warning: "Attachments were deleted, but the order's attachment reference could not be cleared.",
+        });
+      }
+    }
+  }
+
   return NextResponse.json({ ok: true });
 }
