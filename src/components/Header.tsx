@@ -37,6 +37,7 @@ export default function Header() {
           <Link href="/#services">Services</Link>
           <Link href="/pricing">Price List</Link>
           <Link href="/order" className="text-[#e7cb70]">Order Now</Link>
+          <Link href="/track">Track Order</Link>
           <Link href="/admin" className="text-[#e7cb70] hover:text-white">Admin Login</Link>
         </nav>
 
@@ -56,6 +57,7 @@ export default function Header() {
           <Link onClick={closeMenu} className="rounded-lg px-3 py-3 hover:bg-white/5" href="/#services">Services</Link>
           <Link onClick={closeMenu} className="rounded-lg px-3 py-3 hover:bg-white/5" href="/pricing">Price List</Link>
           <Link onClick={closeMenu} className="rounded-lg px-3 py-3 text-[#e7cb70] hover:bg-white/5" href="/order">Order Now</Link>
+          <Link onClick={closeMenu} className="rounded-lg px-3 py-3 hover:bg-white/5" href="/track">Track Order</Link>
           <Link onClick={closeMenu} className="rounded-lg px-3 py-3 text-[#e7cb70] hover:bg-white/5" href="/admin">Admin Login</Link>
         </nav>
       )}
