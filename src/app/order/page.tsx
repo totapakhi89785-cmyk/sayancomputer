@@ -10,7 +10,8 @@ export default function OrderPage() {
   const [phone, setPhone] = useState("");
   const [service, setService] = useState("Assignment");
   const [details, setDetails] = useState("");
-  const [file, setFile] = useState<File | null>(null);
+  const [images, setImages] = useState<File[]>([]);
+  const [documentFile, setDocumentFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [orderCode, setOrderCode] = useState("");
@@ -23,13 +24,14 @@ export default function OrderPage() {
     body.append("phone", phone);
     body.append("service", service);
     body.append("details", details);
-    if (file) body.append("file", file);
+    images.forEach((image) => body.append("images", image));
+    if (documentFile) body.append("document", documentFile);
     try {
       const response = await fetch("/api/orders", { method: "POST", body });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Order submission failed.");
       setOrderCode(result.order_code);
-      setName(""); setPhone(""); setDetails(""); setFile(null);
+      setName(""); setPhone(""); setDetails(""); setImages([]); setDocumentFile(null);
     } catch (err: any) {
       setError(err.message || "Something went wrong.");
     } finally { setBusy(false); }
@@ -51,7 +53,8 @@ export default function OrderPage() {
       <label className="grid gap-2 text-sm">Mobile number<input className="field" value={phone} onChange={e=>setPhone(e.target.value)} required placeholder="01XXXXXXXXX" inputMode="tel" /></label>
       <label className="grid gap-2 text-sm">Select service<select className="field" value={service} onChange={e=>setService(e.target.value)}>{services.map(s=><option key={s}>{s}</option>)}</select></label>
       <label className="grid gap-2 text-sm">Work details<textarea className="field min-h-32" value={details} onChange={e=>setDetails(e.target.value)} maxLength={2000} required placeholder="Write page count, topic, deadline, print details, etc." /></label>
-      <label className="grid gap-2 text-sm">Attach file (optional)<input className="field" type="file" accept=".pdf,.docx,.pptx,.jpg,.jpeg,.png" onChange={e=>setFile(e.target.files?.[0] || null)} /><span className="text-xs text-zinc-500">PDF, DOCX, PPTX, JPG or PNG • Maximum 15 MB</span></label>
+      <label className="grid gap-2 text-sm">Upload photos (optional)<input className="field" type="file" accept="image/jpeg,image/png" multiple onChange={e=>setImages(Array.from(e.target.files || []).slice(0,15))} /><span className="text-xs text-zinc-500">Select up to 15 JPG/PNG photos at once. Maximum 15 MB per photo.</span>{images.length > 0 && <span className="text-xs text-[#e7cb70]">{images.length} photo(s) selected</span>}</label>
+      <label className="grid gap-2 text-sm">Attach document (optional)<input className="field" type="file" accept=".pdf,.docx,.pptx" onChange={e=>setDocumentFile(e.target.files?.[0] || null)} /><span className="text-xs text-zinc-500">PDF, DOCX or PPTX • Maximum 15 MB</span></label>
       {error && <p className="text-sm text-red-400">{error}</p>}
       <button className="btn w-full" disabled={busy}>{busy ? "Submitting..." : "Submit Order"}</button>
       <p className="text-center text-xs text-zinc-500">No advance payment required. We will confirm your order first.</p>
