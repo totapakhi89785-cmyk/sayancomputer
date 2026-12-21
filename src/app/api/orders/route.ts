@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { sendAdminSms } from "@/lib/nishchit";
 
 export const runtime = "nodejs";
 
@@ -87,6 +88,7 @@ export async function POST(req: Request) {
       if (uploadedPaths.length) await supabaseAdmin.storage.from("sayan-private").remove(uploadedPaths)
       return NextResponse.json({ error: "Could not save your order. Please try again." }, { status: 500 });
     }
+    await sendAdminSms(`New Sayan Computer order: ${orderCode}\nCustomer: ${customerName}\nPhone: ${phone}\nService: ${service}`, `order-${orderCode}-new`);
     return NextResponse.json({ ok: true, order_code: orderCode });
   } catch {
     if (uploadedPaths.length) await supabaseAdmin.storage.from("sayan-private").remove(uploadedPaths)
