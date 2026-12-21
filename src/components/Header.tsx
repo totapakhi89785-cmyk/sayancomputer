@@ -1,2 +1,61 @@
-"use client"; import Link from "next/link"; import {useEffect,useState} from "react";
-export default function Header(){const [logo,setLogo]=useState<string|null>(null);useEffect(()=>{fetch("/api/site").then(r=>r.json()).then(d=>setLogo(d.logo)).catch(()=>{});},[]);return <header className="border-b border-[#302b20]"><div className="container flex items-center justify-between py-5"><Link href="/" className="flex items-center gap-3">{logo?<img src={logo} alt="Sayan Computer logo" className="h-10 w-10 rounded-lg object-contain"/>:<span className="grid h-10 w-10 place-items-center rounded-xl bg-[#d4af37] text-xl font-black text-black">S</span>}<span><b className="tracking-[.18em]">SAYAN COMPUTER</b><small className="block text-[10px] tracking-[.25em] text-[#c5a94a]">DOCUMENT • PRINT • DIGITAL</small></span></Link><nav className="flex items-center gap-5 text-sm"><Link href="/#services" className="hidden sm:block">Services</Link><Link href="/pricing">Price List</Link><Link href="/customer" className="btn">Customer Portal</Link></nav></div></header>}
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { Menu, X } from "lucide-react";
+
+export default function Header() {
+  const [logo, setLogo] = useState<string | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/site")
+      .then((r) => r.json())
+      .then((d) => setLogo(d.logo))
+      .catch(() => {});
+  }, []);
+
+  const closeMenu = () => setMenuOpen(false);
+
+  return (
+    <header className="relative z-20 border-b border-[#302b20]">
+      <div className="container flex min-h-[76px] items-center justify-between gap-3 py-3">
+        <Link href="/" onClick={closeMenu} className="flex min-w-0 items-center gap-3">
+          {logo ? (
+            <img src={logo} alt="Sayan Computer logo" className="h-10 w-10 shrink-0 rounded-lg object-contain" />
+          ) : (
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#d4af37] text-xl font-black text-black">S</span>
+          )}
+          <span className="min-w-0">
+            <b className="block truncate text-sm tracking-[.14em] sm:text-base sm:tracking-[.18em]">SAYAN COMPUTER</b>
+            <small className="block text-[9px] tracking-[.15em] text-[#c5a94a] sm:text-[10px] sm:tracking-[.25em]">DOCUMENT • PRINT • DIGITAL</small>
+          </span>
+        </Link>
+
+        <nav className="hidden items-center gap-5 text-sm md:flex">
+          <Link href="/#services">Services</Link>
+          <Link href="/pricing">Price List</Link>
+          <Link href="/customer" className="btn">Customer Portal</Link>
+        </nav>
+
+        <button
+          type="button"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-[#8d742e] text-[#e6c65d] md:hidden"
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          {menuOpen ? <X size={22} /> : <Menu size={22} />}
+        </button>
+      </div>
+
+      {menuOpen && (
+        <nav className="container flex flex-col gap-2 border-t border-white/10 py-3 text-sm md:hidden">
+          <Link onClick={closeMenu} className="rounded-lg px-3 py-3 hover:bg-white/5" href="/#services">Services</Link>
+          <Link onClick={closeMenu} className="rounded-lg px-3 py-3 hover:bg-white/5" href="/pricing">Price List</Link>
+          <Link onClick={closeMenu} className="btn w-full" href="/customer">Customer Portal</Link>
+        </nav>
+      )}
+    </header>
+  );
+}
