@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { sendAdminSms } from "@/lib/nishchit";
 
 export async function POST(req: Request) {
   try {
@@ -39,6 +40,7 @@ export async function POST(req: Request) {
       if (saveError.code === "23505") return NextResponse.json({ error: "This TrxID has already been submitted." }, { status: 409 });
       return NextResponse.json({ error: "Could not submit payment details. Please try again." }, { status: 500 });
     }
+    await sendAdminSms(`Payment submitted: ${orderCode}\nAmount: Tk ${amount.toFixed(2)}\nTrxID: ${trxId}\nPlease verify in bKash.`, `order-${orderCode}-payment-${trxId}`);
     return NextResponse.json({ ok: true, message: "Payment details submitted. Your payment will be checked by the admin." });
   } catch {
     return NextResponse.json({ error: "Unable to submit payment details." }, { status: 500 });
