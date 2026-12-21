@@ -11,6 +11,7 @@ export async function GET() {
 
   let totalBytes = 0;
   let fileCount = 0;
+  const files: { path: string; name: string; size: number; updatedAt: string | null }[] = [];
   const folders = [""];
   let scanned = 0;
 
@@ -38,6 +39,7 @@ export async function GET() {
             const size = Number(item.metadata?.size ?? item.metadata?.contentLength ?? 0);
             if (Number.isFinite(size) && size > 0) totalBytes += size;
             fileCount++;
+            files.push({ path, name: item.name, size: Number.isFinite(size) ? size : 0, updatedAt: item.updated_at || item.created_at || null });
           }
         }
 
@@ -54,6 +56,7 @@ export async function GET() {
       freeBytes: Math.max(0, limitBytes - totalBytes),
       usedPercent: Number(usedPercent.toFixed(2)),
       fileCount,
+      files,
       scannedObjects: scanned,
       partial: scanned >= MAX_OBJECTS,
       bucket: BUCKET,
@@ -61,5 +64,20 @@ export async function GET() {
   } catch (error) {
     console.error("[admin/storage] usage scan failed:", error);
     return NextResponse.json({ error: "Could not calculate storage usage." }, { status: 500 });
+  }
+}
+
+export async function DELETE(req: Request) {
+  if (!await requireAdmin()) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  try {
+    const body = await req.json();
+    if (typeof body.path !== "string" || !body.path.trim()) {
+      return NextResponse.json({ error: "A valid file path is required." }, { status: 400 });
+    }
+    const { error } = await supabaseAdmin.storage.from(BUCKET).remove([body.path]);
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ ok: true });
+  } catch (error) {
+    return NextResponse.json({ error: error instanceof Error ? error.message : "Could not delete file." }, { status: 500 });
   }
 }
