@@ -44,7 +44,7 @@ export async function POST(req: Request) {
     if (!customerName || !phone || !service || !details) {
       return NextResponse.json({ error: "Please complete all required fields." }, { status: 400 });
     }
-    if (!/^(?:\\+?88)?01[3-9]\\d{8}$/.test(phone.replace(/[\\s-]/g, ""))) {
+    if (!/^(?:\+?88)?01[3-9]\d{8}$/.test(phone.replace(/[\s-]/g, ""))) {
       return NextResponse.json({ error: "Enter a valid Bangladesh mobile number." }, { status: 400 });
     }
     if (customerName.length > 100 || details.length > 2000) {
@@ -78,7 +78,7 @@ export async function POST(req: Request) {
     const { error } = await supabaseAdmin.from("orders").insert({
       order_code: orderCode,
       customer_name: customerName,
-      phone: phone.replace(/[\\s-]/g, ""),
+      phone: phone.replace(/[\s-]/g, ""),
       service,
       details,
       file_path: uploadedPaths.length ? JSON.stringify(uploadedPaths) : null,
