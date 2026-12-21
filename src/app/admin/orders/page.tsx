@@ -67,10 +67,10 @@ export default function AdminOrders() {
 
   return <main className="container py-8">
     <Link href="/admin" className="mb-5 inline-flex items-center gap-2 text-sm text-zinc-400"><ArrowLeft size={16}/> Admin Dashboard</Link>
-    <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs tracking-[.3em] text-[#d4af37]">CUSTOMER REQUESTS</p><h1 className="mt-2 text-3xl font-black">Order Management</h1></div><button className="btn-outline flex items-center gap-2" onClick={()=>load().catch(e=>setError(e.message))}><RefreshCw size={15}/> Refresh</button></div>
+    <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs tracking-[.3em] text-[#d4af37]">CUSTOMER REQUESTS</p><h1 className="mt-2 text-3xl font-black">Order Management</h1></div><div className="flex items-center gap-2"><Link href="/admin/orders/history" className="btn-outline">Order History</Link><button className="btn-outline flex items-center gap-2" onClick={()=>load().catch(e=>setError(e.message))}><RefreshCw size={15}/> Refresh</button></div></div>
     {error && <p className="mt-4 rounded-lg border border-red-900 bg-red-950/30 p-3 text-sm text-red-300">{error}</p>}
     {notice && <p className="mt-4 rounded-lg border border-[#76622c] bg-[#76622c]/10 p-3 text-sm text-[#e7cb70]">{notice}</p>}
-    <div className="mt-7 grid gap-4">{orders.map(order=><article key={order.id} className="panel p-5">
+    <div className="mt-7 grid gap-4">{orders.filter(order => !(order.payment_status === "Confirmed" && order.status === "Delivered")).map(order=><article key={order.id} className="panel p-5">
       <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs text-[#d4af37]">{order.order_code} • {new Date(order.created_at).toLocaleString()}</p><h2 className="mt-1 text-xl font-bold">{order.customer_name}</h2><a className="text-sm text-zinc-400 underline" href={`tel:${order.phone}`}>{order.phone}</a></div><span className="rounded-full border border-[#76622c] px-3 py-1 text-xs text-[#e7cb70]">{order.service}</span></div>
       <p className="mt-4 whitespace-pre-wrap text-sm leading-6 text-zinc-300">{order.details}</p>
       {(order.file_urls?.length ? order.file_urls : order.file_url ? [order.file_url] : []).map((url,index)=><a key={url} className="mr-4 mt-3 inline-flex items-center gap-2 text-sm text-[#e7cb70] underline" href={url} target="_blank" rel="noreferrer">Customer attachment {index+1} <ExternalLink size={14}/></a>)}
@@ -93,6 +93,6 @@ export default function AdminOrders() {
         {(order.delivery_file_urls||[]).map((url,index)=><a key={url} className="ml-3 text-sm text-[#e7cb70] underline" href={url} target="_blank" rel="noreferrer">Delivery file {index+1}</a>)}
       </div>
     </article>)}</div>
-    {!orders.length && <p className="panel mt-6 p-8 text-center text-zinc-400">No orders yet.</p>}
+    {!orders.filter(order => !(order.payment_status === "Confirmed" && order.status === "Delivered")).length && <p className="panel mt-6 p-8 text-center text-zinc-400">No active orders. Completed and delivered orders are saved in Order History.</p>}
   </main>;
 }
