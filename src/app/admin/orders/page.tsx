@@ -7,7 +7,7 @@ import { RefreshCw, ArrowLeft, ExternalLink } from "lucide-react";
 
 const supabase = createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
 const statuses = ["New", "Pending", "Confirmed", "Working", "Ready", "Completed", "Delivered", "Cancelled"];
-type Order = { id:string; order_code:string; customer_name:string; phone:string; service:string; details:string; file_url:string|null; file_urls?:string[]; quoted_price:number|null; status:string; created_at:string };
+type Order = { id:string; order_code:string; customer_name:string; phone:string; service:string; details:string; file_url:string|null; file_urls?:string[]; delivery_file_urls?:string[]; delivery_file_path?:string|null; quoted_price:number|null; payment_status:string; payment_trx_id:string|null; payment_amount:number|null; status:string; created_at:string };
 
 export default function AdminOrders() {
   const [orders,setOrders] = useState<Order[]>([]);
@@ -29,12 +29,12 @@ export default function AdminOrders() {
 
   useEffect(()=>{ load().catch(e=>setError(e.message)).finally(()=>setLoading(false)); },[]);
 
-  async function update(order:Order, status:string, price:string) {
+  async function update(order:Order, status:string, price:string, paymentStatus?:string) {
     setSaving(order.id); setError(""); setNotice("");
     try {
       const {data} = await supabase.auth.getSession();
       if (!data.session) throw new Error("Please sign in again.");
-      const r = await fetch("/api/admin/orders", { method:"PATCH", headers:{ Authorization:`Bearer ${data.session.access_token}`, "Content-Type":"application/json" }, body:JSON.stringify({id:order.id,status,quoted_price:price.trim()===""?undefined:Number(price)}) });
+      const r = await fetch("/api/admin/orders", { method:"PATCH", headers:{ Authorization:`Bearer ${data.session.access_token}`, "Content-Type":"application/json" }, body:JSON.stringify({id:order.id,status,quoted_price:price.trim()===""?undefined:Number(price),payment_status:paymentStatus}) });
       const d = await r.json();
       if (!r.ok) throw new Error(d.error || "Update failed");
       if (d.warning) setNotice(`${order.order_code}: ${d.warning}`);
