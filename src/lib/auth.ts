@@ -1,31 +1,35 @@
 import { headers } from "next/headers";
-import { createClient } from "@supabase/supabase-js";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 export async function requireAdmin() {
-  const requestHeaders = await headers();
-  const authorization = requestHeaders.get("authorization");
-  const accessToken = authorization?.match(/^Bearer\s+(.+)$/i)?.[1];
+  // The admin dashboard sends the Supabase access token in the Authorization header.
+  // Read that token here instead of relying on a cookie that may not be present on API requests.
+  const headerStore = await headers();
+  const authorization = headerStore.get("authorization");
 
-  if (!accessToken) return null;
+  if (!authorization?.startsWith("Bearer ")) {
+    return null;
+  }
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!supabaseUrl || !anonKey) return null;
+  const accessToken = authorization.slice("Bearer ".length).trim();
+  if (!accessToken) {
+    return null;
+  }
 
-  const supabaseAuth = createClient(supabaseUrl, anonKey, {
-    auth: { autoRefreshToken: false, persistSession: false },
-  });
+  const { data: { user }, error: authError } = await supabaseAdmin.auth.getUser(accessToken);
+  if (authError || !user) {
+    return null;
+  }
 
-  const { data: { user }, error: authError } = await supabaseAuth.auth.getUser(accessToken);
-  if (authError || !user) return null;
-
-  const { data: adminRecord, error: adminError } = await supabaseAdmin
+  const { data, error } = await supabaseAdmin
     .from("admin_users")
     .select("user_id")
     .eq("user_id", user.id)
     .maybeSingle();
 
-  if (adminError || !adminRecord) return null;
+  if (error || !data) {
+    return null;
+  }
+
   return user;
 }
