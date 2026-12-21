@@ -46,8 +46,8 @@ export default function OrderPage() {
       <h2 className="mt-3 text-2xl font-bold">Thank you!</h2>
       <p className="mt-2 text-zinc-400">Your order number is</p>
       <p className="my-4 text-3xl font-black gold">{orderCode}</p>
-      <p className="text-sm text-zinc-400">Please save this number. We will contact you on your mobile to confirm the price and next steps.</p>
-      <button className="btn mt-6" onClick={() => setOrderCode("")}>Place another order</button>
+      <p className="text-sm text-zinc-400">Please save this number. Check your order status and submit payment details from the Track Order page.</p>
+      <a className="btn mt-6 inline-block" href="/track">Track Order / Pay Now</a><button className="btn-outline mt-3 ml-3" onClick={() => setOrderCode("")}>Place another order</button>
     </section> : <form onSubmit={submit} className="panel mt-8 grid gap-4 p-6">
       <label className="grid gap-2 text-sm">Your name<input className="field" value={name} onChange={e=>setName(e.target.value)} maxLength={100} required placeholder="Enter your name" /></label>
       <label className="grid gap-2 text-sm">Mobile number<input className="field" value={phone} onChange={e=>setPhone(e.target.value)} required placeholder="01XXXXXXXXX" inputMode="tel" /></label>
@@ -57,7 +57,7 @@ export default function OrderPage() {
       <label className="grid gap-2 text-sm">Attach document (optional)<input className="field" type="file" accept=".pdf,.docx,.pptx" onChange={e=>setDocumentFile(e.target.files?.[0] || null)} /><span className="text-xs text-zinc-500">PDF, DOCX or PPTX • Maximum 15 MB</span></label>
       {error && <p className="text-sm text-red-400">{error}</p>}
       <button className="btn w-full" disabled={busy}>{busy ? "Submitting..." : "Submit Order"}</button>
-      <p className="text-center text-xs text-zinc-500">No advance payment required. We will confirm your order first.</p>
+      <p className="text-center text-xs text-zinc-500">No advance payment required. We will confirm your order and price first.</p>
     </form>}
   </main></>;
 }
