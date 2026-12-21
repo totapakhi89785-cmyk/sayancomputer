@@ -47,6 +47,20 @@ export async function PATCH(req: Request) {
   if (findError) return NextResponse.json({ error: findError.message }, { status: 500 });
   if (!existing) return NextResponse.json({ error: "Order not found." }, { status: 404 });
 
+  // A cancelled order is permanently removed, including its uploaded attachments.
+  if (body.status === "Cancelled") {
+    const paths = getFilePaths(existing.file_path);
+    if (paths.length) {
+      const { error: removeError } = await supabaseAdmin.storage.from("sayan-private").remove(paths);
+      if (removeError) {
+        return NextResponse.json({ error: "Could not delete the order attachments. The order was not removed; please try again." }, { status: 500 });
+      }
+    }
+    const { error: deleteError } = await supabaseAdmin.from("orders").delete().eq("id", body.id);
+    if (deleteError) return NextResponse.json({ error: deleteError.message }, { status: 500 });
+    return NextResponse.json({ ok: true, deleted: true });
+  }
+
   const update: Record<string, unknown> = { status: body.status, updated_at: new Date().toISOString() };
   if (body.quoted_price !== undefined) {
     const price = Number(body.quoted_price);
@@ -56,22 +70,17 @@ export async function PATCH(req: Request) {
   const { error: updateError } = await supabaseAdmin.from("orders").update(update).eq("id", body.id);
   if (updateError) return NextResponse.json({ error: updateError.message }, { status: 500 });
 
-  // Keep order details, but remove every stored attachment for terminal statuses.
+  // Completed and delivered orders keep their history, but their attachments are deleted.
   if (terminalStatuses.includes(body.status)) {
     const paths = getFilePaths(existing.file_path);
     if (paths.length) {
-      try {
-        const { error: removeError } = await supabaseAdmin.storage.from("sayan-private").remove(paths);
-        if (removeError) throw removeError;
-      } catch (cleanupError) {
-        return NextResponse.json({ ok: true, warning: "Order status was saved, but one or more attachments could not be deleted. Save this status again to retry.", cleanup_error: cleanupError instanceof Error ? cleanupError.message : "Cleanup failed" });
+      const { error: removeError } = await supabaseAdmin.storage.from("sayan-private").remove(paths);
+      if (removeError) {
+        return NextResponse.json({ ok: true, warning: "Order status was saved, but one or more attachments could not be deleted. Save this status again to retry.", cleanup_error: removeError.message });
       }
       const { error: clearError } = await supabaseAdmin.from("orders").update({ file_path: null }).eq("id", body.id);
       if (clearError) {
-        return NextResponse.json({
-          ok: true,
-          warning: "Attachments were deleted, but the order's attachment reference could not be cleared.",
-        });
+        return NextResponse.json({ ok: true, warning: "Attachments were deleted, but the order's attachment reference could not be cleared." });
       }
     }
   }
