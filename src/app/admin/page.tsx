@@ -314,7 +314,7 @@ export default function Admin() {
           className="btn-outline flex items-center gap-2"
         >
           <LogOut size={16} /> Logout
-        </button>
+        </button></div>
       </header>
 
       {error && (
