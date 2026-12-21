@@ -4,7 +4,8 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { createBrowserClient } from "@supabase/ssr";
-import { LogOut, Plus, Upload, Trash2, RefreshCw } from "lucide-react";
+import { LogOut, Plus, Upload, Trash2, RefreshCw, ClipboardList } from "lucide-react";
+import Link from "next/link";
 
 const supabase = createBrowserClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -308,7 +309,7 @@ export default function Admin() {
           <p className="mt-1 text-sm text-zinc-400">{user.email}</p>
         </div>
 
-        <button
+        <div className="flex flex-wrap items-center gap-3"><Link href="/admin/orders" className="btn-outline flex items-center gap-2"><ClipboardList size={16}/> Manage Orders</Link><button
           onClick={logout}
           className="btn-outline flex items-center gap-2"
         >
