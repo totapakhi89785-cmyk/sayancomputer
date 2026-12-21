@@ -1,0 +1,60 @@
+"use client";
+
+import { useState } from "react";
+import Header from "@/components/Header";
+
+const services = ["Assignment", "Presentation", "CV", "Application", "Print & Photocopy"];
+
+export default function OrderPage() {
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [service, setService] = useState("Assignment");
+  const [details, setDetails] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [orderCode, setOrderCode] = useState("");
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true); setError("");
+    const body = new FormData();
+    body.append("customer_name", name);
+    body.append("phone", phone);
+    body.append("service", service);
+    body.append("details", details);
+    if (file) body.append("file", file);
+    try {
+      const response = await fetch("/api/orders", { method: "POST", body });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Order submission failed.");
+      setOrderCode(result.order_code);
+      setName(""); setPhone(""); setDetails(""); setFile(null);
+    } catch (err: any) {
+      setError(err.message || "Something went wrong.");
+    } finally { setBusy(false); }
+  }
+
+  return <><Header /><main className="container max-w-2xl py-12">
+    <p className="text-xs tracking-[.3em] text-[#d4af37]">SAYAN COMPUTER</p>
+    <h1 className="mt-3 text-4xl font-black">Place Your Order</h1>
+    <p className="mt-3 text-zinc-400">Tell us what you need. We will contact you to confirm the price and delivery time.</p>
+    {orderCode ? <section className="panel mt-8 p-7 text-center">
+      <p className="text-xs tracking-[.2em] text-[#d4af37]">ORDER RECEIVED</p>
+      <h2 className="mt-3 text-2xl font-bold">Thank you!</h2>
+      <p className="mt-2 text-zinc-400">Your order number is</p>
+      <p className="my-4 text-3xl font-black gold">{orderCode}</p>
+      <p className="text-sm text-zinc-400">Please save this number. We will contact you on your mobile to confirm the price and next steps.</p>
+      <button className="btn mt-6" onClick={() => setOrderCode("")}>Place another order</button>
+    </section> : <form onSubmit={submit} className="panel mt-8 grid gap-4 p-6">
+      <label className="grid gap-2 text-sm">Your name<input className="field" value={name} onChange={e=>setName(e.target.value)} maxLength={100} required placeholder="Enter your name" /></label>
+      <label className="grid gap-2 text-sm">Mobile number<input className="field" value={phone} onChange={e=>setPhone(e.target.value)} required placeholder="01XXXXXXXXX" inputMode="tel" /></label>
+      <label className="grid gap-2 text-sm">Select service<select className="field" value={service} onChange={e=>setService(e.target.value)}>{services.map(s=><option key={s}>{s}</option>)}</select></label>
+      <label className="grid gap-2 text-sm">Work details<textarea className="field min-h-32" value={details} onChange={e=>setDetails(e.target.value)} maxLength={2000} required placeholder="Write page count, topic, deadline, print details, etc." /></label>
+      <label className="grid gap-2 text-sm">Attach file (optional)<input className="field" type="file" accept=".pdf,.docx,.pptx,.jpg,.jpeg,.png" onChange={e=>setFile(e.target.files?.[0] || null)} /><span className="text-xs text-zinc-500">PDF, DOCX, PPTX, JPG or PNG • Maximum 15 MB</span></label>
+      {error && <p className="text-sm text-red-400">{error}</p>}
+      <button className="btn w-full" disabled={busy}>{busy ? "Submitting..." : "Submit Order"}</button>
+      <p className="text-center text-xs text-zinc-500">No advance payment required. We will confirm your order first.</p>
+    </form>}
+  </main></>;
+}
