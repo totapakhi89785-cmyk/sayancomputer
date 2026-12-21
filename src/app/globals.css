@@ -121,3 +121,12 @@ button, a { -webkit-tap-highlight-color: transparent; }
   main.container .panel { padding: 15px; }
   main.container article.panel > div:last-child a { flex-basis: 100%; }
 }
+
+/* Reduce off-screen rendering work on long pages */
+@media (min-width: 641px) {
+  #services,
+  main > section.container:last-child {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 420px;
+  }
+}
