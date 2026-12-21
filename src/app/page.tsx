@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ClipboardList, Presentation, FileUser, FileEdit, Printer } from "lucide-react";
 
 const services = [
-  { Icon: ClipboardList, title: "Assignment", desc: "Well-organized assignments with clean formatting and professional presentation." },
+  { Icon: ClipboardList, title: "Microsoft Word-এর যাবতীয় কাজ", desc: "বাংলা ও ইংরেজি টাইপিং, অ্যাসাইনমেন্ট, ডকুমেন্ট ফরম্যাটিং, এডিটিংসহ Microsoft Word-এর সব ধরনের কাজ যত্নসহকারে করা হয়।" },
   { Icon: Presentation, title: "Presentation", desc: "Attractive and professional PowerPoint slides for your topics and projects." },
   { Icon: FileUser, title: "CV", desc: "Professional CV creation to help you present your skills and experience." },
   { Icon: FileEdit, title: "Application", desc: "Neatly prepared applications and formal documents for your needs." },
