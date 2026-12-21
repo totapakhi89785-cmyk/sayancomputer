@@ -84,3 +84,40 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .container { width: calc(100% - 24px); }
   .btn, .btn-outline { padding: 10px 12px; font-size: 13px; }
 }
+
+/* Mobile layout refinements */
+@media (max-width: 640px) {
+  .container { width: calc(100% - 28px); }
+  header .container { min-height: 68px; }
+  main.container { padding-top: 28px; padding-bottom: 32px; }
+  main > section.container { padding-top: 44px; padding-bottom: 44px; }
+  main > section.container h1 { font-size: clamp(2rem, 9vw, 3rem); line-height: 1.12; }
+  main > section.container h2 { font-size: clamp(1.45rem, 6vw, 2rem); line-height: 1.2; }
+  main.container > h1 { font-size: clamp(1.8rem, 8vw, 2.35rem); line-height: 1.15; }
+  main.container > header h1 { font-size: 1.65rem; }
+  main.container form { min-width: 0; }
+  main.container .panel { min-width: 0; padding: 18px; }
+  main.container .panel input,
+  main.container .panel select { min-width: 0; width: 100%; }
+  main.container article.panel { flex-wrap: wrap; align-items: flex-start; }
+  main.container article.panel > div:last-child { display: flex; flex-wrap: wrap; width: 100%; }
+  main.container article.panel > div:last-child a { flex: 1 1 110px; }
+  main.container .panel > div > div { min-width: 0; }
+  main.container .panel > div > div.flex,
+  main.container section.panel > div.flex { flex-wrap: wrap; gap: 10px; }
+  main.container section.panel > div.flex > span:last-child { flex-wrap: wrap; }
+  main.container section.panel > div.flex > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+  main.container > header { align-items: flex-start; }
+  main.container > header > div { min-width: 0; }
+  main.container .grid { min-width: 0; }
+  main.container .btn,
+  main.container .btn-outline { white-space: normal; }
+  input[type="file"] { font-size: 13px; }
+  footer { padding-inline: 14px; }
+}
+
+@media (max-width: 380px) {
+  .container { width: calc(100% - 24px); }
+  main.container .panel { padding: 15px; }
+  main.container article.panel > div:last-child a { flex-basis: 100%; }
+}
