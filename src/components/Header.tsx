@@ -7,6 +7,7 @@ import { Menu, X } from "lucide-react";
 export default function Header() {
   const [logo, setLogo] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const logoSrc = logo || "https://raw.githubusercontent.com/totapakhi89785-cmyk/sayancomputer/main/Screenshot%202026-12-21%20202649-modified.png";
 
   useEffect(() => {
     fetch("/api/site")
