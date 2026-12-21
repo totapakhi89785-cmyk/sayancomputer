@@ -26,7 +26,8 @@ type Price = {
   unit: string;
 };
 
-type StorageUsage = { usedBytes: number; freeBytes: number; limitBytes: number; usedPercent: number; fileCount: number; partial?: boolean };
+type StorageFile = { path: string; name: string; size: number; updatedAt: string | null };
+type StorageUsage = { usedBytes: number; freeBytes: number; limitBytes: number; usedPercent: number; fileCount: number; files: StorageFile[]; partial?: boolean };
 
 export default function Admin() {
   const [user, setUser] = useState<any>(null);
@@ -36,6 +37,8 @@ export default function Admin() {
   const [prices, setPrices] = useState<Price[]>([]);
   const [storage, setStorage] = useState<StorageUsage | null>(null);
   const [storageLoading, setStorageLoading] = useState(false);
+  const [storageFilesOpen, setStorageFilesOpen] = useState(false);
+  const [deletingStoragePath, setDeletingStoragePath] = useState("");
   const [storageError, setStorageError] = useState("");
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
@@ -49,7 +52,7 @@ export default function Admin() {
   const [notice, setNotice] = useState("");
 
   // API function with Authorization Token
-  async function api(url: string, body?: any) {
+  async function api(url: string, body?: any, method?: string) {
     const { data, error } = await supabase.auth.getSession();
 
     if (error || !data.session?.access_token) {
@@ -65,7 +68,7 @@ export default function Admin() {
     }
 
     const r = await fetch(url, {
-      method: body ? "POST" : "GET",
+      method: method || (body ? "POST" : "GET"),
       headers,
       body:
         body instanceof FormData
@@ -94,6 +97,21 @@ export default function Admin() {
       setStorageError(e.message || "Could not load storage usage");
     } finally {
       setStorageLoading(false);
+    }
+  }
+
+  async function deleteStorageFile(path: string, name: string) {
+    if (!confirm(`Permanently delete "${name}" from Supabase Storage?`)) return;
+    setDeletingStoragePath(path);
+    setStorageError("");
+    try {
+      await api("/api/admin/storage", { path }, "DELETE");
+      setNotice(`Deleted ${name}`);
+      await refreshStorage();
+    } catch (e: any) {
+      setStorageError(e.message || "Could not delete file");
+    } finally {
+      setDeletingStoragePath("");
     }
   }
 
@@ -374,11 +392,30 @@ export default function Admin() {
           <div className="mt-6 grid gap-4 sm:grid-cols-3">
             <div className="rounded-xl bg-black/30 p-4"><p className="text-xs text-zinc-400">Used</p><p className="mt-1 text-2xl font-bold text-[#e7cb70]">{formatStorage(storage.usedBytes)}</p></div>
             <div className="rounded-xl bg-black/30 p-4"><p className="text-xs text-zinc-400">Free</p><p className="mt-1 text-2xl font-bold">{formatStorage(storage.freeBytes)}</p></div>
-            <div className="rounded-xl bg-black/30 p-4"><p className="text-xs text-zinc-400">Total Files</p><p className="mt-1 text-2xl font-bold">{storage.fileCount}</p></div>
+            <button type="button" onClick={() => setStorageFilesOpen((open) => !open)} className="rounded-xl bg-black/30 p-4 text-left transition hover:ring-1 hover:ring-[#d4af37]"><p className="text-xs text-zinc-400">Total Files <span className="ml-1 text-[#e7cb70] underline">View / Manage</span></p><p className="mt-1 text-2xl font-bold">{storage.fileCount}</p></button>
           </div>
           <div className="mt-5 flex items-center justify-between text-sm"><span className="text-zinc-400">Storage used</span><b>{storage.usedPercent}% of 1 GB</b></div>
           <div className="mt-2 h-3 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#d4af37] transition-all" style={{width:`${storage.usedPercent}%`}}/></div>
           {storage.partial && <p className="mt-3 text-xs text-amber-300">Large bucket: usage scan reached its safety limit; displayed usage may be incomplete.</p>}
+          {storageFilesOpen && <div className="mt-5 rounded-xl border border-white/10 p-4">
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <h3 className="font-bold">Files in sayan-private ({storage.files?.length || 0})</h3>
+              <button type="button" onClick={() => refreshStorage()} className="text-xs text-[#e7cb70]">Refresh list</button>
+            </div>
+            {storage.files?.length ? <div className="space-y-2">
+              {storage.files.map((f) => <div key={f.path} className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-black/30 p-3">
+                <div className="min-w-0 flex-1">
+                  <p className="break-all text-sm font-medium">{f.name}</p>
+                  <p className="break-all text-xs text-zinc-500">{f.path}</p>
+                  <p className="mt-1 text-xs text-zinc-400">{formatStorage(f.size)}{f.updatedAt ? ` • ${new Date(f.updatedAt).toLocaleString()}` : ""}</p>
+                </div>
+                <button type="button" disabled={deletingStoragePath === f.path} onClick={() => deleteStorageFile(f.path, f.name)} className="flex items-center gap-1 rounded-lg px-3 py-2 text-sm text-red-400 hover:bg-red-950/40 disabled:opacity-50">
+                  <Trash2 size={15}/>{deletingStoragePath === f.path ? "Deleting..." : "Delete"}
+                </button>
+              </div>)}
+            </div> : <p className="text-sm text-zinc-500">No files found in this bucket.</p>}
+            {storage.partial && <p className="mt-3 text-xs text-amber-300">The file list may be incomplete because the scan reached its safety limit.</p>}
+          </div>}
           <p className="mt-3 text-xs text-zinc-500">This is a live estimate from files in the sayan-private bucket. Supabase billing may show slightly different usage.</p>
         </>}
       </section>
