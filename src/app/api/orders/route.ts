@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { uploadToGoogleDrive, deleteGoogleDriveFile } from "@/lib/google-drive";
 
 export const runtime = "nodejs";
 
@@ -31,7 +32,7 @@ function uploadImageType(file: File) {
 const MAX_FILE_SIZE = 15 * 1024 * 1024;
 
 export async function POST(req: Request) {
-  const uploadedPaths: string[] = [];
+  const uploadedRefs: Array<{provider:string;path?:string;fileId?:string;name?:string;webViewLink?:string}> = [];
   try {
     const form = await req.formData();
     const customerName = String(form.get("customer_name") || "").trim();
@@ -66,13 +67,20 @@ export async function POST(req: Request) {
       const file = files[index];
       const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-100);
       const path = `orders/${orderCode}/${String(index + 1).padStart(2, "0")}-${safeName}`;
-      const { error: uploadError } = await supabaseAdmin.storage.from("sayan-private")
-        .upload(path, file, { contentType: uploadImageType(file), upsert: false });
-      if (uploadError) {
-        await supabaseAdmin.storage.from("sayan-private").remove(uploadedPaths);
-        return NextResponse.json({ error: uploadError.message }, { status: 500 });
+      try {
+        uploadedRefs.push(await uploadToGoogleDrive(file, orderCode + "-" + safeName));
+      } catch {
+        const { error: uploadError } = await supabaseAdmin.storage.from("sayan-private")
+          .upload(path, file, { contentType: uploadImageType(file), upsert: false });
+        if (uploadError) {
+          for (const ref of uploadedRefs) {
+            if (ref.provider === "google_drive" && ref.fileId) await deleteGoogleDriveFile(ref.fileId).catch(() => {});
+            if (ref.provider === "supabase" && ref.path) await supabaseAdmin.storage.from("sayan-private").remove([ref.path]);
+          }
+          return NextResponse.json({ error: uploadError.message }, { status: 500 });
+        }
+        uploadedRefs.push({ provider: "supabase", path });
       }
-      uploadedPaths.push(path);
     }
 
     const { error } = await supabaseAdmin.from("orders").insert({
@@ -81,15 +89,21 @@ export async function POST(req: Request) {
       phone: phone.replace(/[\s-]/g, ""),
       service,
       details,
-      file_path: uploadedPaths.length ? JSON.stringify(uploadedPaths) : null,
+      file_path: uploadedRefs.length ? JSON.stringify(uploadedRefs) : null,
     });
     if (error) {
-      if (uploadedPaths.length) await supabaseAdmin.storage.from("sayan-private").remove(uploadedPaths);
+      for (const ref of uploadedRefs) {
+        if (ref.provider === "google_drive" && ref.fileId) await deleteGoogleDriveFile(ref.fileId).catch(() => {});
+        if (ref.provider === "supabase" && ref.path) await supabaseAdmin.storage.from("sayan-private").remove([ref.path]);
+      }
       return NextResponse.json({ error: "Could not save your order. Please try again." }, { status: 500 });
     }
     return NextResponse.json({ ok: true, order_code: orderCode });
   } catch {
-    if (uploadedPaths.length) await supabaseAdmin.storage.from("sayan-private").remove(uploadedPaths);
+    for (const ref of uploadedRefs) {
+      if (ref.provider === "google_drive" && ref.fileId) await deleteGoogleDriveFile(ref.fileId).catch(() => {});
+      if (ref.provider === "supabase" && ref.path) await supabaseAdmin.storage.from("sayan-private").remove([ref.path]);
+    }
     return NextResponse.json({ error: "Unable to submit order right now. Please try again." }, { status: 500 });
   }
 }
