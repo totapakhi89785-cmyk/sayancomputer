@@ -20,6 +20,10 @@ export default function Home() {
             <p className="mb-5 text-xs font-bold tracking-[.35em] text-[#d4af37]">WELCOME TO SAYAN COMPUTER</p>
             <h1 className="max-w-3xl text-5xl font-black leading-tight sm:text-6xl">Your trusted partner for <span className="gold">documents</span> & digital services.</h1>
             <p className="mt-6 max-w-xl leading-7 text-zinc-400">Assignments, presentations, CVs, applications, printing and photocopy — reliable document services in one place.</p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/pricing" className="inline-flex min-h-11 items-center justify-center rounded-xl border border-white/15 bg-white/[.06] px-6 py-3 font-semibold text-white shadow-lg backdrop-blur-md transition hover:border-[#d4af37]/60 hover:bg-white/[.10]">Price List</Link>
+              <Link href="/order" className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#d4af37]/50 bg-[#d4af37]/10 px-6 py-3 font-semibold text-[#e6c65d] shadow-lg backdrop-blur-md transition hover:bg-[#d4af37]/20">Order Now</Link>
+            </div>
           </div>
         </section>
 
