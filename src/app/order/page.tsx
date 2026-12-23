@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Header from "@/components/Header";
 
 const services = ["Assignment", "Presentation", "CV", "Application", "Print & Photocopy"];
@@ -15,6 +15,14 @@ export default function OrderPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [orderCode, setOrderCode] = useState("");
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const requestedService = params.get("service");
+    const requestedDetails = params.get("details");
+    if (requestedService && services.includes(requestedService)) setService(requestedService);
+    if (requestedDetails) setDetails(requestedDetails);
+  }, []);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
