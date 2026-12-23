@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { randomUUID } from "node:crypto";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { sendAdminSms } from "@/lib/nishchit";
 
@@ -61,7 +60,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Document must be PDF, DOCX or PPTX and under 15 MB." }, { status: 400 });
     }
 
-    const orderCode = "SC-" + randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase();
+    const firstName = customerName.trim().split(/\s+/)[0].replace(/[^\p{L}]/gu, "").slice(0, 40);\n    const lastThree = phone.replace(/[\\s-]/g, "").slice(-3);\n    if (!firstName) return NextResponse.json({ error: "Please enter a valid first name using letters." }, { status: 400 });\n    const orderCode = firstName + lastThree;\n    const { data: duplicate } = await supabaseAdmin.from("orders").select("id").ilike("order_code", orderCode).maybeSingle();\n    if (duplicate) return NextResponse.json({ error: "This Tracking Number already exists. Please contact support so we can register your order safely." }, { status: 409 });
     const files = [...images, ...(document instanceof File && document.size > 0 ? [document] : [])];
     for (let index = 0; index < files.length; index++) {
       const file = files[index];
