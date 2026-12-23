@@ -68,17 +68,28 @@ export async function POST(req: Request) {
     if (duplicate) return NextResponse.json({ error: "This Tracking Number already exists. Please contact support so we can register your order safely." }, { status: 409 });
 
     const files = [...images, ...(document instanceof File && document.size > 0 ? [document] : [])];
-    for (let index = 0; index < files.length; index++) {
-      const file = files[index];
-      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-100);
-      const path = `orders/${orderCode}/${String(index + 1).padStart(2, "0")}-${safeName}`;
-      const { error: uploadError } = await supabaseAdmin.storage.from("sayan-private")
-        .upload(path, file, { contentType: uploadImageType(file), upsert: false });
-      if (uploadError) {
-        if (uploadedPaths.length) await supabaseAdmin.storage.from("sayan-private").remove(uploadedPaths);
-        return NextResponse.json({ error: uploadError.message }, { status: 500 });
+    // Upload up to four files at once to reduce total waiting time without
+    // overwhelming the storage service on slower mobile connections.
+    const uploadResults: Array<{ path: string; error: string | null }> = new Array(files.length);
+    let nextFileIndex = 0;
+    const uploadWorker = async () => {
+      while (true) {
+        const index = nextFileIndex++;
+        if (index >= files.length) return;
+        const file = files[index];
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-100);
+        const path = `orders/${orderCode}/${String(index + 1).padStart(2, "0")}-${safeName}`;
+        const { error: uploadError } = await supabaseAdmin.storage.from("sayan-private")
+          .upload(path, file, { contentType: uploadImageType(file), upsert: false });
+        uploadResults[index] = { path, error: uploadError?.message || null };
+        if (!uploadError) uploadedPaths.push(path);
       }
-      uploadedPaths.push(path);
+    };
+    await Promise.all(Array.from({ length: Math.min(4, files.length) }, () => uploadWorker()));
+    const failedUpload = uploadResults.find(result => result?.error);
+    if (failedUpload) {
+      if (uploadedPaths.length) await supabaseAdmin.storage.from("sayan-private").remove(uploadedPaths);
+      return NextResponse.json({ error: failedUpload.error || "A file could not be uploaded. Please try again." }, { status: 500 });
     }
 
     const { error } = await supabaseAdmin.from("orders").insert({
@@ -93,7 +104,10 @@ export async function POST(req: Request) {
       if (uploadedPaths.length) await supabaseAdmin.storage.from("sayan-private").remove(uploadedPaths)
       return NextResponse.json({ error: "Could not save your order. Please try again." }, { status: 500 });
     }
-    await sendAdminSms(`New Sayan Computer order: ${orderCode}\nCustomer: ${customerName}\nPhone: ${phone}\nService: ${service}`, `order-${orderCode}-new`);
+    // Do not make the customer wait for the SMS provider after the order is saved.
+    void sendAdminSms(`New Sayan Computer order: ${orderCode}\nCustomer: ${customerName}\nPhone: ${phone}\nService: ${service}`, `order-${orderCode}-new`).catch(error => {
+      console.error("Order notification SMS failed:", error);
+    });
     return NextResponse.json({ ok: true, order_code: orderCode });
   } catch {
     if (uploadedPaths.length) await supabaseAdmin.storage.from("sayan-private").remove(uploadedPaths)
