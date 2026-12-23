@@ -64,7 +64,8 @@ export default function OrderPage() {
       <label className="grid gap-2 text-sm">Upload photos (optional)<input className="field" type="file" accept="image/*" multiple onChange={e=>setImages(Array.from(e.target.files || []).slice(0,15))} /><span className="text-xs text-zinc-500">Select up to 15 photos from iPhone or Android (HEIC, HEIF, JPG, PNG, WEBP and more). Maximum 15 MB per photo.</span>{images.length > 0 && <span className="text-xs text-[#e7cb70]">{images.length} photo(s) selected</span>}</label>
       <label className="grid gap-2 text-sm">Attach document (optional)<input className="field" type="file" accept=".pdf,.docx,.pptx" onChange={e=>setDocumentFile(e.target.files?.[0] || null)} /><span className="text-xs text-zinc-500">PDF, DOCX or PPTX • Maximum 15 MB</span></label>
       {error && <p className="text-sm text-red-400">{error}</p>}
-      <button className="btn w-full" disabled={busy}>{busy ? "Submitting..." : "Submit Order"}</button>
+      <button className="btn w-full" disabled={busy}>{busy ? (images.length || documentFile ? "Uploading files..." : "Submitting order...") : "Submit Order"}</button>
+      {busy && <p className="text-center text-xs text-[#e7cb70]">Please keep this page open. Your files are being uploaded securely.</p>}
       <p className="text-center text-xs text-zinc-500">No advance payment required. We will confirm your order and price first.</p>
     </form>}
   </main></>;
