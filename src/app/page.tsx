@@ -43,6 +43,32 @@ export default function Home() {
             </div>
           </div>
         </section>
+
+        <section className="border-t border-white/5 py-16">
+          <div className="container">
+            <p className="text-xs tracking-[.3em] text-[#d4af37]">CUSTOMER FEEDBACK</p>
+            <h2 className="mt-3 text-3xl font-bold">Your Opinion Matters</h2>
+            <p className="mt-3 max-w-2xl text-zinc-400">We value every customer’s experience. Verified customer reviews will be shared here as we receive them.</p>
+            <div className="mt-8 grid gap-5 md:grid-cols-3">
+              <article className="panel p-6">
+                <div className="text-2xl text-[#d4af37]" aria-hidden="true">✦</div>
+                <h3 className="mt-3 font-bold">Share Your Experience</h3>
+                <p className="mt-2 text-sm leading-6 text-zinc-400">Have you used Sayan Computer? Tell us what went well and what we can improve.</p>
+              </article>
+              <article className="panel p-6">
+                <div className="text-2xl text-[#d4af37]" aria-hidden="true">♡</div>
+                <h3 className="mt-3 font-bold">Help Us Improve</h3>
+                <p className="mt-2 text-sm leading-6 text-zinc-400">Your honest suggestions help us make our document services better.</p>
+              </article>
+              <article className="panel p-6">
+                <div className="text-2xl text-[#d4af37]" aria-hidden="true">★</div>
+                <h3 className="mt-3 font-bold">Customer Reviews</h3>
+                <p className="mt-2 text-sm leading-6 text-zinc-400">Real customer feedback will appear here after it has been received.</p>
+                <span className="mt-4 inline-flex rounded-full border border-[#d4af37]/30 px-3 py-1 text-xs text-[#e7cb70]">Reviews coming soon</span>
+              </article>
+            </div>
+          </div>
+        </section>
       </main>
       <footer className="border-t border-white/10 py-7 text-center text-xs text-zinc-500">© {new Date().getFullYear()} Sayan Computer. All rights reserved.</footer>
     </>
