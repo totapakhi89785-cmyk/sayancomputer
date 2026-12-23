@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { sendAdminSms } from "@/lib/nishchit";
 
@@ -79,10 +79,14 @@ export async function POST(req: Request) {
         const file = files[index];
         const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-100);
         const path = `orders/${orderCode}/${String(index + 1).padStart(2, "0")}-${safeName}`;
-        const { error: uploadError } = await supabaseAdmin.storage.from("sayan-private")
-          .upload(path, file, { contentType: uploadImageType(file), upsert: false });
-        uploadResults[index] = { path, error: uploadError?.message || null };
-        if (!uploadError) uploadedPaths.push(path);
+        try {
+          const { error: uploadError } = await supabaseAdmin.storage.from("sayan-private")
+            .upload(path, file, { contentType: uploadImageType(file), upsert: false });
+          uploadResults[index] = { path, error: uploadError?.message || null };
+          if (!uploadError) uploadedPaths.push(path);
+        } catch {
+          uploadResults[index] = { path, error: "A file upload was interrupted. Please try again." };
+        }
       }
     };
     await Promise.all(Array.from({ length: Math.min(4, files.length) }, () => uploadWorker()));
@@ -105,8 +109,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Could not save your order. Please try again." }, { status: 500 });
     }
     // Do not make the customer wait for the SMS provider after the order is saved.
-    void sendAdminSms(`New Sayan Computer order: ${orderCode}\nCustomer: ${customerName}\nPhone: ${phone}\nService: ${service}`, `order-${orderCode}-new`).catch(error => {
-      console.error("Order notification SMS failed:", error);
+    after(async () => {
+      try {
+        await sendAdminSms(`New Sayan Computer order: ${orderCode}\nCustomer: ${customerName}\nPhone: ${phone}\nService: ${service}`, `order-${orderCode}-new`);
+      } catch (error) {
+        console.error("Order notification SMS failed:", error);
+      }
     });
     return NextResponse.json({ ok: true, order_code: orderCode });
   } catch {
