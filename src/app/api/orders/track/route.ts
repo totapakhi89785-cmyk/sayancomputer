@@ -30,7 +30,7 @@ export async function POST(req: Request) {
     return NextResponse.json({
       order_code: order.order_code, service: order.service, status: order.status,
       quoted_price: order.quoted_price, payment_status: order.payment_status || "Unpaid",
-      payment_trx_id: order.payment_trx_id, created_at: order.created_at,
+      created_at: order.created_at,
       download_urls: files.filter((url): url is string => Boolean(url)),
       has_delivery_files: parsePaths(order.delivery_file_path).length > 0,
       phone_verified: verified,
