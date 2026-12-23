@@ -52,9 +52,9 @@ export default function OrderPage() {
     {orderCode ? <section className="panel mt-8 p-7 text-center">
       <p className="text-xs tracking-[.2em] text-[#d4af37]">ORDER RECEIVED</p>
       <h2 className="mt-3 text-2xl font-bold">Thank you!</h2>
-      <p className="mt-2 text-zinc-400">Your order number is</p>
+      <p className="mt-2 text-zinc-400">Your Tracking Number is</p>
       <p className="my-4 text-3xl font-black gold">{orderCode}</p>
-      <p className="text-sm text-zinc-400">Please save this number. Check your order status and submit payment details from the Track Order page.</p>
+      <p className="text-sm text-zinc-400">Please save this Tracking Number. Use it to check your order status. Keep your mobile number ready when submitting payment or accessing delivered files.</p>
       <a className="btn mt-6 inline-block" href="/track">Track Order / Pay Now</a><button className="btn-outline mt-3 ml-3" onClick={() => setOrderCode("")}>Place another order</button>
     </section> : <form onSubmit={submit} className="panel mt-8 grid gap-4 p-6">
       <label className="grid gap-2 text-sm">Your name<input className="field" value={name} onChange={e=>setName(e.target.value)} maxLength={100} required placeholder="Enter your name" /></label>
