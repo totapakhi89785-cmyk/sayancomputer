@@ -51,8 +51,8 @@ export default function CalculatorPage() {
       <Header />
       <main className="container max-w-3xl py-12">
         <p className="text-xs tracking-[.3em] text-[#d4af37]">SAYAN COMPUTER</p>
-        <h1 className="mt-3 text-4xl font-black sm:text-5xl">Bill Calculator</h1>
-        <p className="mt-3 max-w-2xl text-zinc-400">Select your work and enter the quantity to see an estimate based on our current Price List.</p>
+        <h1 className="mt-3 text-4xl font-black sm:text-5xl">Customer Support</h1>
+        <p className="mt-3 max-w-2xl text-zinc-400">Calculate your bill and find clear instructions for ordering, payment and tracking — all in one place.</p>
 
         <section className="panel mt-8 grid gap-5 p-5 sm:p-7">
           {loading ? <p className="text-sm text-zinc-400">Loading current prices…</p> : error ? (
@@ -96,6 +96,40 @@ export default function CalculatorPage() {
               )}
             </>
           )}
+        </section>
+
+        <section className="mt-8 space-y-3">
+          <h2 className="mb-4 text-2xl font-bold">Customer Support & Help</h2>
+          <details className="panel group p-5" open>
+            <summary className="cursor-pointer list-none font-semibold text-[#e7cb70]">Bill Calculator <span className="float-right">＋</span></summary>
+            <p className="mt-3 text-sm leading-6 text-zinc-300">উপরের Calculator-এ সার্ভিস নির্বাচন করে কাজের পরিমাণ লিখুন। বর্তমান Price List অনুযায়ী আনুমানিক মোট বিল দেখা যাবে। বিশেষ কাজের ক্ষেত্রে চূড়ান্ত মূল্য Admin নিশ্চিত করবেন।</p>
+          </details>
+          <details className="panel p-5">
+            <summary className="cursor-pointer list-none font-semibold text-[#e7cb70]">Order করার নিয়ম <span className="float-right">＋</span></summary>
+            <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6 text-zinc-300">
+              <li>Continue to Order অথবা Order Now চাপুন।</li>
+              <li>নাম, মোবাইল নম্বর, সার্ভিস ও কাজের বিবরণ দিন।</li>
+              <li>প্রয়োজনীয় ফাইল সংযুক্ত করে অর্ডার Submit করুন।</li>
+              <li>আপনার Order ID সংরক্ষণ করুন; এটি দিয়ে অর্ডার ট্র্যাক করতে পারবেন।</li>
+            </ol>
+            <a href="/order" className="btn-outline mt-4 inline-flex">Go to Order Form</a>
+          </details>
+          <details className="panel p-5">
+            <summary className="cursor-pointer list-none font-semibold text-[#e7cb70]">Payment করার নিয়ম <span className="float-right">＋</span></summary>
+            <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6 text-zinc-300">
+              <li>অর্ডারের মূল্য Admin নিশ্চিত করার পর পেমেন্ট করুন।</li>
+              <li>ওয়েবসাইটে দেখানো bKash নম্বরে Send Money করুন।</li>
+              <li>Track Order পেজে Order ID ও মোবাইল নম্বর দিয়ে TrxID এবং পাঠানো টাকার পরিমাণ জমা দিন।</li>
+              <li>Admin যাচাই করে Payment Confirm করলে ডেলিভারি ফাইল পাওয়া যাবে।</li>
+            </ol>
+            <p className="mt-3 text-xs text-zinc-500">Payment Confirm না হওয়া পর্যন্ত পেমেন্ট সম্পন্ন হয়েছে ধরে নেবেন না। PIN বা OTP কাউকে দেবেন না।</p>
+            <a href="/track" className="btn-outline mt-4 inline-flex">Submit Payment Details</a>
+          </details>
+          <details className="panel p-5">
+            <summary className="cursor-pointer list-none font-semibold text-[#e7cb70]">Order Tracking ও ফাইল ডাউনলোড <span className="float-right">＋</span></summary>
+            <p className="mt-3 text-sm leading-6 text-zinc-300">Track Order পেজে আপনার Order ID এবং অর্ডারের সময় দেওয়া মোবাইল নম্বর লিখে অর্ডারের বর্তমান অবস্থা দেখুন। Payment Confirm এবং ফাইল ডেলিভারি সম্পন্ন হলে সেখান থেকেই ফাইল ডাউনলোড করতে পারবেন।</p>
+            <a href="/track" className="btn-outline mt-4 inline-flex">Track My Order</a>
+          </details>
         </section>
 
         <p className="mt-5 text-xs leading-6 text-zinc-500">This is an estimated bill calculated from the current admin-managed rates. Final pricing may vary for special requirements and will be confirmed by Sayan Computer before work begins.</p>
