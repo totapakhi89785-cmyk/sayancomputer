@@ -12,17 +12,18 @@ export async function POST(req: Request) {
     const body = await req.json();
     const orderCode = String(body.order_code || "").trim().toUpperCase();
     const phone = String(body.phone || "").replace(/[\s-]/g, "");
-    if (!/^SC-[A-F0-9]{8}$/.test(orderCode) || !/^(?:\+?88)?01[3-9]\d{8}$/.test(phone)) {
-      return NextResponse.json({ error: "Enter a valid Order ID and mobile number." }, { status: 400 });
+    const validCode = /^SC-[A-F0-9]{8}$/i.test(orderCode) || /^[\p{L}]{1,40}\d{3}$/u.test(orderCode);
+    if (!validCode || (phone && !/^(?:\+?88)?01[3-9]\d{8}$/.test(phone))) {
+      return NextResponse.json({ error: "Enter a valid Tracking Number." }, { status: 400 });
     }
     const { data: order, error } = await supabaseAdmin.from("orders")
       .select("order_code,phone,service,status,quoted_price,payment_status,payment_trx_id,delivery_file_path,created_at")
-      .eq("order_code", orderCode).maybeSingle();
+      .ilike("order_code", orderCode).maybeSingle();
     if (error) return NextResponse.json({ error: "Unable to check this order right now." }, { status: 500 });
-    if (!order || order.phone.replace(/[\s-]/g, "") !== phone) {
-      return NextResponse.json({ error: "Order ID or phone number did not match." }, { status: 404 });
-    }
-    const files = order.payment_status === "Confirmed" ? await Promise.all(parsePaths(order.delivery_file_path).map(async path => {
+    if (!order) return NextResponse.json({ error: "Tracking Number not found." }, { status: 404 });
+    const verified = Boolean(phone) && order.phone.replace(/[\s-]/g, "") === phone;
+    if (phone && !verified) return NextResponse.json({ error: "Mobile number did not match this order." }, { status: 404 });
+    const files = verified && order.payment_status === "Confirmed" ? await Promise.all(parsePaths(order.delivery_file_path).map(async path => {
       const { data } = await supabaseAdmin.storage.from("sayan-private").createSignedUrl(path, 180);
       return data?.signedUrl || null;
     })) : [];
@@ -31,7 +32,7 @@ export async function POST(req: Request) {
       quoted_price: order.quoted_price, payment_status: order.payment_status || "Unpaid",
       payment_trx_id: order.payment_trx_id, created_at: order.created_at,
       download_urls: files.filter((url): url is string => Boolean(url)),
-      has_delivery_files: parsePaths(order.delivery_file_path).length > 0,
+      has_delivery_files: parsePaths(order.delivery_file_path).length > 0,\n      phone_verified: verified,
     });
   } catch {
     return NextResponse.json({ error: "Unable to check this order." }, { status: 500 });
