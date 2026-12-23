@@ -5,7 +5,7 @@ import Header from "@/components/Header";
 
 type Result = {
   order_code: string; service: string; status: string; quoted_price: number | null;
-  payment_status: string; payment_trx_id: string | null; download_urls: string[];
+  payment_status: string; download_urls: string[];
   has_delivery_files: boolean; phone_verified: boolean;
 };
 
@@ -68,7 +68,6 @@ export default function TrackOrderPage() {
         <div><p className="text-zinc-500">Order status</p><p className="mt-1 font-semibold">{result.status}</p></div>
         <div><p className="text-zinc-500">Amount</p><p className="mt-1 font-semibold">{result.quoted_price ? `৳${Number(result.quoted_price).toFixed(2)}` : "Price not set yet"}</p></div>
         <div><p className="text-zinc-500">Payment status</p><p className="mt-1 font-semibold">{result.payment_status}</p></div>
-        <div><p className="text-zinc-500">TrxID</p><p className="mt-1 font-semibold">{result.payment_trx_id || "Not submitted"}</p></div>
       </div>
       {result.payment_status === "Confirmed" && result.download_urls.length > 0 ? (
         <div className="border-t border-white/10 pt-4"><p className="mb-3 font-semibold text-[#e7cb70]">Your files are ready</p>{result.download_urls.map((url, i) => <a key={url} href={url} target="_blank" rel="noreferrer" className="mb-2 block text-sm text-[#e7cb70] underline">Download file {i + 1}</a>)}</div>
