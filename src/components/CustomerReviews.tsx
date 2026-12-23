@@ -83,42 +83,20 @@ export default function CustomerReviews() {
               <h3 className="text-xl font-bold">What Customers Say</h3>
               <span className="text-xs text-zinc-500">{reviews.length} verified review{reviews.length === 1 ? "" : "s"}</span>
             </div>
-            <div className="mb-3 rounded-xl border border-[#d4af37]/20 bg-[#d4af37]/[.05] px-4 py-3 text-xs text-[#d9c789]">
-              Sample feedback — illustrative examples, not submitted customer reviews.
-            </div>
-            <div className="grid gap-4 md:grid-cols-2">
-              {[
-                "The documents are carefully formatted and easy to read. A professional finish makes all the difference.",
-                "A convenient place for CVs, assignments, presentations and everyday document work.",
-                "Clear communication and attention to detail are what we aim to deliver with every order.",
-              ].map((sample, index) => (
-                <article key={index} className="panel p-5">
-                  <div className="tracking-[.15em] text-[#e7c65b]" aria-label="5 out of 5 sample stars">★★★★★</div>
-                  <p className="mt-3 text-sm leading-6 text-zinc-300">{sample}</p>
-                  <div className="mt-5 border-t border-white/10 pt-3">
-                    <p className="font-semibold">Sample feedback</p>
-                    <p className="mt-1 text-xs text-zinc-500">Illustrative example</p>
-                  </div>
-                </article>
-              ))}
-            </div>
-            {reviews.length > 0 && (
-              <div className="mt-8">
-                <h4 className="mb-4 text-lg font-semibold">Verified customer reviews</h4>
-                <div className="grid gap-4 md:grid-cols-2">
-                  {reviews.map((item, index) => (
-                    <article key={`${item.created_at}-${index}`} className="panel p-5">
-                      <div className="tracking-[.15em] text-[#e7c65b]" aria-label={`${item.rating} out of 5 stars`}>{"★".repeat(item.rating)}{"☆".repeat(5-item.rating)}</div>
-                      <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-zinc-300">{item.review}</p>
-                      <div className="mt-5 border-t border-white/10 pt-3">
-                        <p className="font-semibold">{item.customer_name}</p>
-                        <p className="mt-1 text-xs text-zinc-500">{new Date(item.created_at).toLocaleDateString("en-BD")}</p>
-                      </div>
-                    </article>
-                  ))}
-                </div>
+{reviews.length ? (
+              <div className="grid gap-4 md:grid-cols-2">
+                {reviews.map((item, index) => (
+                  <article key={`${item.created_at}-${index}`} className="panel p-5">
+                    <div className="tracking-[.15em] text-[#e7c65b]" aria-label={`${item.rating} out of 5 stars`}>{"★".repeat(item.rating)}{"☆".repeat(5-item.rating)}</div>
+                    <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-zinc-300">{item.review}</p>
+                    <div className="mt-5 border-t border-white/10 pt-3">
+                      <p className="font-semibold">{item.customer_name}</p>
+                      <p className="mt-1 text-xs text-zinc-500">{new Date(item.created_at).toLocaleDateString("en-BD")}</p>
+                    </div>
+                  </article>
+                ))}
               </div>
-            )}
+            ) : <div className="panel p-6 text-center text-sm text-zinc-400">No reviews yet. Be the first verified customer to share your experience.</div>}
           </div>
         </div>
       </div>
