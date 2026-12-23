@@ -9,13 +9,13 @@ export async function POST(req: Request) {
     const phone = String(body.phone || "").replace(/[\s-]/g, "");
     const trxId = String(body.trx_id || "").trim().toUpperCase();
     const amount = Number(body.amount);
-    if (!/^SC-[A-F0-9]{8}$/.test(orderCode) || !/^(?:\+?88)?01[3-9]\d{8}$/.test(phone) ||
+    if (!( /^SC-[A-F0-9]{8}$/i.test(orderCode) || /^[\p{L}]{1,40}\d{3}$/u.test(orderCode)) || !/^(?:\+?88)?01[3-9]\d{8}$/.test(phone) ||
         !/^[A-Z0-9-]{4,40}$/.test(trxId) || !Number.isFinite(amount) || amount <= 0) {
-      return NextResponse.json({ error: "Please enter a valid Order ID, phone number, amount and TrxID." }, { status: 400 });
+      return NextResponse.json({ error: "Please enter a valid Tracking Number, phone number, amount and TrxID." }, { status: 400 });
     }
     const { data: order, error } = await supabaseAdmin.from("orders")
       .select("id,phone,quoted_price,status,payment_status")
-      .eq("order_code", orderCode).maybeSingle();
+      .ilike("order_code", orderCode).maybeSingle();
     if (error) return NextResponse.json({ error: "Payment service is not ready. Please try again later." }, { status: 500 });
     if (!order || order.phone.replace(/[\s-]/g, "") !== phone) {
       return NextResponse.json({ error: "Order ID or phone number did not match." }, { status: 404 });
