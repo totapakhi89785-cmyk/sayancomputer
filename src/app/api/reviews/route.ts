@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 function normalizePhone(value: string) {
-  return value.replace(/[\\s-]/g, "");
+  return value.replace(/[\s-]/g, "");
 }
 
 export async function GET() {
@@ -30,8 +30,8 @@ export async function POST(req: Request) {
     const review = String(body.review || "").trim();
     const rating = Number(body.rating);
 
-    const validCode = /^SC-[A-F0-9]{8}$/i.test(orderCode) || /^[\\p{L}]{1,40}\\d{3}$/u.test(orderCode);
-    if (!validCode || !/^(?:\\+?88)?01[3-9]\\d{8}$/.test(phone) ||
+    const validCode = /^SC-[A-F0-9]{8}$/i.test(orderCode) || /^[\p{L}]{1,40}\d{3}$/u.test(orderCode);
+    if (!validCode || !/^(?:\+?88)?01[3-9]\d{8}$/.test(phone) ||
         !Number.isInteger(rating) || rating < 1 || rating > 5 ||
         review.length < 5 || review.length > 600) {
       return NextResponse.json({ error: "Enter a valid Tracking Number, order phone number, 1–5 star rating and a review of 5–600 characters." }, { status: 400 });
